@@ -188,6 +188,22 @@ class AdvisoryCreate(BaseModel):
     preventive_actions: List[str]
 
 class ZoneOverride(BaseModel):
+
+
+class FieldEvidenceSubmit(BaseModel):
+    message: str
+    photos: List[str]  # Base64 encoded images
+    
+class FieldEvidenceResponse(BaseModel):
+    id: str
+    zone_id: str
+    zone_name: str
+    user_role: str
+    message: str
+    photos: List[str]
+    created_at: str
+    user_name: Optional[str] = None
+
     risk_level: str
     justification: str
 
