@@ -300,10 +300,15 @@ const PublicDashboard = () => {
             </div>
           )}
 
+          {/* Action Panel */}
+          <div className="mt-6">
+            <ActionPanel zoneName={zone?.zone_name || "Your Zone"} />
+          </div>
+
           <div className="mt-6 flex justify-center">
             <button 
               onClick={() => navigate("/awareness")}
-              className="flex items-center gap-2 text-[#635bff] font-medium hover:underline"
+              className="flex items-center gap-2 text-[#635bff] dark:text-teal-400 font-medium hover:underline"
               data-testid="awareness-link"
             >
               <BookOpen className="w-4 h-4" />
