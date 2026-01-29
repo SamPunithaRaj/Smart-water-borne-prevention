@@ -65,10 +65,27 @@ const PublicDashboard = () => {
     setSubmitting(true);
     try {
       await axios.post(`${API}/public/checkin`, symptoms);
-      toast.success("Weekly check-in submitted successfully");
+      toast.success("✓ Weekly check-in submitted successfully");
       setCheckinOpen(false);
       setSymptoms({ diarrhea: false, fever: false, vomiting: false, abdominal_pain: false, weakness: false });
-      fetchDashboard();
+      await fetchDashboard();
+      
+      // Smooth scroll to zone risk summary after successful submission
+      setTimeout(() => {
+        if (zoneRiskRef.current) {
+          zoneRiskRef.current.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start',
+            inline: 'nearest'
+          });
+          
+          // Add a subtle highlight effect
+          zoneRiskRef.current.classList.add('highlight-pulse');
+          setTimeout(() => {
+            zoneRiskRef.current?.classList.remove('highlight-pulse');
+          }, 2000);
+        }
+      }, 300);
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to submit check-in");
     } finally {
