@@ -40,6 +40,8 @@ const MapController = () => {
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { theme } = useTheme();
+  const { t } = useLanguage();
   const [dashboard, setDashboard] = useState(null);
   const [selectedZone, setSelectedZone] = useState(null);
   const [loading, setLoading] = useState(true);
