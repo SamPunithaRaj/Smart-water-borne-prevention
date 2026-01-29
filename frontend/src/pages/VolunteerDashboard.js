@@ -1,6 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { useLanguage } from "../context/LanguageContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { Textarea } from "../components/ui/textarea";
 import { Switch } from "../components/ui/switch";
@@ -8,8 +10,11 @@ import { toast } from "sonner";
 import axios from "axios";
 import { 
   Shield, LogOut, MapPin, TrendingUp, TrendingDown, Minus, Plus,
-  FileText, BadgeCheck, AlertTriangle, Droplets, Trash2
+  FileText, BadgeCheck, AlertTriangle, Droplets, Trash2, CheckCircle2
 } from "lucide-react";
+import { NotificationBell } from "../components/NotificationBell";
+import { LanguageSelector } from "../components/LanguageSelector";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
