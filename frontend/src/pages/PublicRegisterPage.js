@@ -17,7 +17,8 @@ const PublicRegisterPage = () => {
     email: "",
     password: "",
     zone_id: "",
-    locality: ""
+    locality: "",
+    mobile_number: ""
   });
 
   useEffect(() => {
