@@ -987,8 +987,6 @@ async def mark_evidence_notification_read(notification_id: str, user: dict = Dep
     
     return {"message": "Notification marked as read"}
 
-    }
-
 DISEASE_INFO = {
     "cholera": {
         "name": "Cholera",
