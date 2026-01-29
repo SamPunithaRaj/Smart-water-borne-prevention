@@ -829,6 +829,163 @@ async def get_volunteer_dashboard(user: dict = Depends(require_volunteer)):
         "zone": zone,
         "my_reports": my_reports,
         "total_reports": len(my_reports)
+
+
+# ============ FIELD EVIDENCE MODULE ============
+
+@api_router.post("/field-evidence/submit")
+async def submit_field_evidence(evidence: FieldEvidenceSubmit, user: dict = Depends(get_current_user)):
+    """Submit field evidence with photos and message"""
+    if user["role"] not in ["public", "volunteer"]:
+        raise HTTPException(status_code=403, detail="Only public users and volunteers can submit field evidence")
+    
+    # Get zone information
+    zone_id = user.get("zone_id") if user["role"] == "public" else user.get("assigned_zone")
+    if not zone_id:
+        raise HTTPException(status_code=400, detail="Zone not found for user")
+    
+    zone = await db.risk_zones.find_one({"zone_id": zone_id}, {"_id": 0})
+    if not zone:
+        raise HTTPException(status_code=404, detail="Zone not found")
+    
+    # Validate photos
+    if not evidence.photos or len(evidence.photos) == 0:
+        raise HTTPException(status_code=400, detail="At least one photo is required")
+    
+    if len(evidence.photos) > 5:
+        raise HTTPException(status_code=400, detail="Maximum 5 photos allowed per submission")
+    
+    # Validate message
+    if not evidence.message or len(evidence.message.strip()) < 10:
+        raise HTTPException(status_code=400, detail="Message must be at least 10 characters")
+    
+    evidence_doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "user_name": user["name"],
+        "user_role": user["role"],
+        "zone_id": zone_id,
+        "zone_name": zone["zone_name"],
+        "district": zone.get("district", zone["zone_name"]),
+        "state": zone["state"],
+        "message": evidence.message.strip(),
+        "photos": evidence.photos,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "viewed_by_admin": False
+    }
+    
+    await db.field_evidence.insert_one(evidence_doc)
+    
+    # Create admin notification
+    admin_notification = {
+        "id": str(uuid.uuid4()),
+        "type": "field_evidence",
+        "zone_id": zone_id,
+        "zone_name": zone["zone_name"],
+        "district": zone.get("district", zone["zone_name"]),
+        "state": zone["state"],
+        "submitter_role": user["role"],
+        "submitter_name": user["name"],
+        "evidence_id": evidence_doc["id"],
+        "message_preview": evidence.message[:100] + "..." if len(evidence.message) > 100 else evidence.message,
+        "photo_count": len(evidence.photos),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "read": False
+    }
+    
+    await db.admin_notifications.insert_one(admin_notification)
+    
+    return {
+        "message": "Field evidence submitted successfully",
+        "id": evidence_doc["id"],
+        "notification_sent": True
+    }
+
+@api_router.get("/field-evidence/my-submissions")
+async def get_my_field_evidence(user: dict = Depends(get_current_user)):
+    """Get user's own field evidence submissions"""
+    evidence_list = await db.field_evidence.find(
+        {"user_id": user["id"]},
+        {"_id": 0, "user_id": 0}
+    ).sort("created_at", -1).limit(20).to_list(20)
+    
+    return {"submissions": evidence_list, "total": len(evidence_list)}
+
+@api_router.get("/admin/field-evidence/zones")
+async def get_zones_with_evidence(user: dict = Depends(require_admin)):
+    """Get list of zones that have field evidence submissions"""
+    pipeline = [
+        {
+            "$group": {
+                "_id": "$zone_id",
+                "zone_name": {"$first": "$zone_name"},
+                "district": {"$first": "$district"},
+                "state": {"$first": "$state"},
+                "submission_count": {"$sum": 1},
+                "unviewed_count": {
+                    "$sum": {"$cond": [{"$eq": ["$viewed_by_admin", False]}, 1, 0]}
+                },
+                "latest_submission": {"$max": "$created_at"}
+            }
+        },
+        {"$sort": {"latest_submission": -1}}
+    ]
+    
+    zones = await db.field_evidence.aggregate(pipeline).to_list(100)
+    
+    return {"zones": zones}
+
+@api_router.get("/admin/field-evidence/zone/{zone_id}")
+async def get_zone_field_evidence(zone_id: str, user: dict = Depends(require_admin)):
+    """Get all field evidence for a specific zone"""
+    evidence_list = await db.field_evidence.find(
+        {"zone_id": zone_id},
+        {"_id": 0, "user_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Mark as viewed by admin
+    await db.field_evidence.update_many(
+        {"zone_id": zone_id, "viewed_by_admin": False},
+        {"$set": {"viewed_by_admin": True}}
+    )
+    
+    return {
+        "zone_id": zone_id,
+        "submissions": evidence_list,
+        "total": len(evidence_list)
+    }
+
+@api_router.get("/admin/field-evidence/notifications")
+async def get_admin_field_evidence_notifications(user: dict = Depends(require_admin)):
+    """Get field evidence notifications for admin"""
+    notifications = await db.admin_notifications.find(
+        {"type": "field_evidence"},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(50)
+    
+    unread_count = await db.admin_notifications.count_documents({
+        "type": "field_evidence",
+        "read": False
+    })
+    
+    return {
+        "notifications": notifications,
+        "unread_count": unread_count
+    }
+
+@api_router.post("/admin/field-evidence/notifications/{notification_id}/mark-read")
+async def mark_evidence_notification_read(notification_id: str, user: dict = Depends(require_admin)):
+    """Mark field evidence notification as read"""
+    result = await db.admin_notifications.update_one(
+        {"id": notification_id},
+        {"$set": {"read": True}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    
+    return {"message": "Notification marked as read"}
+
     }
 
 DISEASE_INFO = {
