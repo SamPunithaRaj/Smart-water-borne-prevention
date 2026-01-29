@@ -1,0 +1,150 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "Public Health Early Warning System (PHEWS)",
+      "tone": "Trustworthy, Scientific, Urgent but Calm, Accessible",
+      "archetype": "Archetype 4: Swiss & High-Contrast (Authority) mixed with Archetype 1: Organic (Trust)",
+      "theme_mode": "light"
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Manrope, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl md:text-5xl font-bold tracking-tight",
+        "h2": "text-3xl md:text-4xl font-semibold tracking-tight",
+        "h3": "text-2xl font-semibold tracking-tight",
+        "body_large": "text-lg leading-relaxed",
+        "body_base": "text-base leading-relaxed text-slate-600",
+        "caption": "text-sm text-slate-500 uppercase tracking-wider"
+      },
+      "imports": [
+        "@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');"
+      ]
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "DEFAULT": "#0D9488",
+          "foreground": "#FFFFFF",
+          "hover": "#0F766E",
+          "description": "Teal 600 - Medical, Clean, Trustworthy. Use for main actions."
+        },
+        "secondary": {
+          "DEFAULT": "#F1F5F9",
+          "foreground": "#0F172A",
+          "description": "Slate 100 - Backgrounds, secondary buttons."
+        },
+        "accent": {
+          "DEFAULT": "#F59E0B",
+          "foreground": "#FFFFFF",
+          "description": "Amber 500 - Warnings, Alerts, 'Early Warning' indicators."
+        },
+        "background": "#FFFFFF",
+        "surface": "#F8FAFC",
+        "text": {
+          "primary": "#0F172A",
+          "secondary": "#64748B",
+          "muted": "#94A3B8"
+        },
+        "risk_levels": {
+          "low": "#10B981",
+          "moderate": "#F59E0B",
+          "high": "#EF4444",
+          "critical": "#7F1D1D"
+        }
+      }
+    },
+    "layout": {
+      "spacing": {
+        "container_padding": "p-6 md:p-12",
+        "section_gap": "gap-8 md:gap-16",
+        "component_gap": "gap-4"
+      },
+      "grids": {
+        "marketing": "grid grid-cols-1 md:grid-cols-12 gap-8 (Mode A: Tetris)",
+        "dashboard": "grid grid-cols-1 md:grid-cols-4 gap-6 (Mode B: High Density)"
+      },
+      "border_radius": {
+        "default": "rounded-lg",
+        "card": "rounded-xl",
+        "button": "rounded-md"
+      }
+    },
+    "components": {
+      "buttons": {
+        "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all active:scale-95",
+        "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        "ghost": "hover:bg-slate-100 text-slate-700",
+        "destructive": "bg-red-600 text-white hover:bg-red-700"
+      },
+      "cards": {
+        "style": "bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-200",
+        "dashboard_metric": "p-6 flex flex-col justify-between h-full"
+      },
+      "inputs": {
+        "style": "border-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white"
+      }
+    },
+    "visual_enhancers": {
+      "shadows": "shadow-sm (subtle), shadow-lg (dropdowns/modals)",
+      "glassmorphism": "backdrop-blur-md bg-white/80 border-b border-slate-200/50 (Sticky Headers)",
+      "gradients": "No full screen gradients. Use subtle mesh gradients in hero backgrounds only: 'bg-gradient-to-br from-teal-50 to-slate-50'",
+      "textures": "Subtle noise overlay opacity-5 on hero sections for 'paper' feel"
+    },
+    "motion": {
+      "library": "framer-motion",
+      "transitions": {
+        "default": "transition-all duration-200 ease-in-out",
+        "page_load": "initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}"
+      }
+    },
+    "assets": {
+      "icons": "lucide-react (default), @phosphor-icons/react (for feature highlights)",
+      "images": {
+        "hero_community": {
+          "url": "https://images.unsplash.com/photo-1608366911553-3296e6f5e2ef",
+          "alt": "Health worker talking to villagers",
+          "usage": "Landing Page Hero / Community Section"
+        },
+        "water_risk": {
+          "url": "https://images.unsplash.com/photo-1686656485534-d8518c3d911a",
+          "alt": "Clean river stream in India",
+          "usage": "Environmental Risk Section"
+        },
+        "ai_analysis": {
+          "url": "https://images.unsplash.com/photo-1578496479939-722d9dd1cc5b",
+          "alt": "Data scientist in lab",
+          "usage": "AI/Tech Explanation Section"
+        },
+        "community_portrait": {
+          "url": "https://images.unsplash.com/photo-1506463041373-f71b11c4b293",
+          "alt": "Villager portrait",
+          "usage": "Testimonials / Impact Section"
+        }
+      }
+    }
+  },
+  "implementation_guide": {
+    "tech_stack": {
+      "frontend": "React, Tailwind CSS, Framer Motion, Lucide React, Recharts, Leaflet (react-leaflet)",
+      "backend": "FastAPI (Python)",
+      "database": "MongoDB"
+    },
+    "file_structure_rules": {
+      "components": "Use /src/components/ui for Shadcn primitives. Create /src/components/custom for composed widgets.",
+      "pages": "Use /src/pages for route views.",
+      "layouts": "Create /src/layouts/DashboardLayout.js and /src/layouts/PublicLayout.js"
+    },
+    "universal_rules": [
+      "Use Light Mode ONLY. No dark mode toggle for this government-focused app.",
+      "Ensure high contrast for accessibility (WCAG AA).",
+      "All interactive elements must have data-testid attributes.",
+      "Do not use 'Inter' for headings; use 'Manrope'.",
+      "Use 'sonner' for toast notifications.",
+      "Maps must be clean: use a light/grayscale tile layer (e.g., CartoDB Positron) to make data points pop."
+    ]
+  }
+}

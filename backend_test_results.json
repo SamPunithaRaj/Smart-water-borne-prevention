@@ -1,0 +1,98 @@
+{
+  "total_tests": 15,
+  "passed_tests": 15,
+  "failed_tests": 0,
+  "success_rate": 100.0,
+  "test_results": [
+    {
+      "test_name": "Root API Endpoint",
+      "success": true,
+      "details": "Message: PHEWS API - Public Health Early Warning System",
+      "timestamp": "2026-01-29T10:10:44.205911"
+    },
+    {
+      "test_name": "Admin Login",
+      "success": true,
+      "details": "Admin user: PHEWS Administrator",
+      "timestamp": "2026-01-29T10:10:44.471782"
+    },
+    {
+      "test_name": "Public User Registration",
+      "success": true,
+      "details": "User: Test Public User 101044, Zone: mumbai_central",
+      "timestamp": "2026-01-29T10:10:44.737429"
+    },
+    {
+      "test_name": "Volunteer Registration",
+      "success": true,
+      "details": "User: Test Volunteer 101044, ID: VOL101044",
+      "timestamp": "2026-01-29T10:10:44.998890"
+    },
+    {
+      "test_name": "Get Regions",
+      "success": true,
+      "details": "Found 25 regions including Mumbai Central and Delhi North",
+      "timestamp": "2026-01-29T10:10:45.035192"
+    },
+    {
+      "test_name": "Get Risk Zones",
+      "success": true,
+      "details": "Found 25 risk zones with proper structure",
+      "timestamp": "2026-01-29T10:10:45.074132"
+    },
+    {
+      "test_name": "Chatbot Responses",
+      "success": true,
+      "details": "All 4 test messages responded correctly",
+      "timestamp": "2026-01-29T10:10:45.257361"
+    },
+    {
+      "test_name": "Awareness Content",
+      "success": true,
+      "details": "Found 4 awareness sections",
+      "timestamp": "2026-01-29T10:10:45.291479"
+    },
+    {
+      "test_name": "Symptom Check-in",
+      "success": true,
+      "details": "Check-in submitted successfully",
+      "timestamp": "2026-01-29T10:10:45.351380"
+    },
+    {
+      "test_name": "Volunteer Report",
+      "success": true,
+      "details": "Report submitted and processed by AI",
+      "timestamp": "2026-01-29T10:10:45.398432"
+    },
+    {
+      "test_name": "Admin Dashboard",
+      "success": true,
+      "details": "Dashboard loaded with summary data",
+      "timestamp": "2026-01-29T10:10:45.446555"
+    },
+    {
+      "test_name": "Public Dashboard",
+      "success": true,
+      "details": "Public dashboard accessible",
+      "timestamp": "2026-01-29T10:10:45.480212"
+    },
+    {
+      "test_name": "Volunteer Dashboard",
+      "success": true,
+      "details": "Volunteer dashboard accessible",
+      "timestamp": "2026-01-29T10:10:45.514906"
+    },
+    {
+      "test_name": "Zone Intelligence",
+      "success": true,
+      "details": "Intelligence data for Mumbai Central",
+      "timestamp": "2026-01-29T10:10:45.550264"
+    },
+    {
+      "test_name": "Admin Advisory",
+      "success": true,
+      "details": "Advisory published",
+      "timestamp": "2026-01-29T10:10:45.592190"
+    }
+  ]
+}
