@@ -963,6 +963,300 @@ async def get_awareness_content():
         }
     }
 
+
+# ============ NOTIFICATION SYSTEM ============
+
+class NotificationTrigger(BaseModel):
+    zone_ids: Optional[List[str]] = None
+    manual_message: Optional[str] = None
+
+async def generate_high_risk_notifications():
+    """Auto-generate notifications for high-risk zones"""
+    high_risk_zones = await db.risk_zones.find({"risk_level": "high"}, {"_id": 0}).to_list(100)
+    
+    notifications_created = []
+    for zone in high_risk_zones:
+        # Check if notification already sent in last 24 hours
+        existing = await db.notifications.find_one({
+            "zone_id": zone["zone_id"],
+            "created_at": {"$gte": (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()}
+        })
+        
+        if existing:
+            continue
+        
+        # Generate preventive guidance summary
+        preventive_guidance = "\n".join([
+            "• Drink only boiled or purified water",
+            "• Maintain strict hand hygiene",
+            "• Avoid raw or street food",
+            "• Monitor symptoms closely",
+            "• Keep ORS packets ready"
+        ])
+        
+        # Get users in this zone
+        public_users = await db.users.find({"role": "public", "zone_id": zone["zone_id"]}, {"_id": 0}).to_list(1000)
+        volunteers = await db.users.find({"role": "volunteer", "assigned_zone": zone["zone_id"]}, {"_id": 0}).to_list(100)
+        
+        recipient_ids = [u["id"] for u in public_users] + [v["id"] for v in volunteers]
+        
+        if not recipient_ids:
+            continue
+        
+        notification = {
+            "id": str(uuid.uuid4()),
+            "zone_id": zone["zone_id"],
+            "zone_name": zone["zone_name"],
+            "district": zone.get("district", zone["zone_name"]),
+            "state": zone["state"],
+            "risk_level": zone["risk_level"],
+            "confidence": zone["confidence"],
+            "preventive_guidance": preventive_guidance,
+            "recipients": recipient_ids,
+            "recipient_count": len(recipient_ids),
+            "type": "auto_high_risk",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "read_by": []
+        }
+        
+        await db.notifications.insert_one(notification)
+        notifications_created.append(notification)
+    
+    return notifications_created
+
+@api_router.post("/notifications/trigger")
+async def trigger_notifications(trigger: NotificationTrigger, user: dict = Depends(require_admin)):
+    """Admin endpoint to manually trigger notifications"""
+    notifications_created = []
+    
+    if trigger.zone_ids:
+        # Manual trigger for specific zones
+        for zone_id in trigger.zone_ids:
+            zone = await db.risk_zones.find_one({"zone_id": zone_id}, {"_id": 0})
+            if not zone:
+                continue
+            
+            public_users = await db.users.find({"role": "public", "zone_id": zone_id}, {"_id": 0}).to_list(1000)
+            volunteers = await db.users.find({"role": "volunteer", "assigned_zone": zone_id}, {"_id": 0}).to_list(100)
+            recipient_ids = [u["id"] for u in public_users] + [v["id"] for v in volunteers]
+            
+            notification = {
+                "id": str(uuid.uuid4()),
+                "zone_id": zone_id,
+                "zone_name": zone["zone_name"],
+                "district": zone.get("district", zone["zone_name"]),
+                "state": zone["state"],
+                "risk_level": zone["risk_level"],
+                "confidence": zone["confidence"],
+                "preventive_guidance": trigger.manual_message or "Follow health advisory guidelines",
+                "recipients": recipient_ids,
+                "recipient_count": len(recipient_ids),
+                "type": "manual_admin",
+                "triggered_by": user["id"],
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "read_by": []
+            }
+            
+            await db.notifications.insert_one(notification)
+            notifications_created.append(notification)
+    else:
+        # Auto-trigger for all high-risk zones
+        notifications_created = await generate_high_risk_notifications()
+    
+    return {
+        "message": f"Generated {len(notifications_created)} notifications",
+        "notifications": notifications_created
+    }
+
+@api_router.get("/notifications/my")
+async def get_my_notifications(user: dict = Depends(get_current_user)):
+    """Get notifications for current user"""
+    notifications = await db.notifications.find(
+        {"recipients": user["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(50)
+    
+    unread_count = sum(1 for n in notifications if user["id"] not in n.get("read_by", []))
+    
+    return {
+        "notifications": notifications,
+        "unread_count": unread_count
+    }
+
+@api_router.post("/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str, user: dict = Depends(get_current_user)):
+    """Mark notification as read"""
+    result = await db.notifications.update_one(
+        {"id": notification_id},
+        {"$addToSet": {"read_by": user["id"]}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    
+    return {"message": "Marked as read"}
+
+@api_router.get("/admin/notifications/all")
+async def get_all_notifications(user: dict = Depends(require_admin)):
+    """Get all notifications for admin"""
+    notifications = await db.notifications.find({}, {"_id": 0}).sort("created_at", -1).limit(100).to_list(100)
+    return notifications
+
+# ============ PDF REPORT GENERATION ============
+
+def generate_pdf_report(zone_data: dict) -> BytesIO:
+    """Generate PDF report for a zone"""
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=72, leftMargin=72, topMargin=72, bottomMargin=18)
+    
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#0D9488'),
+        spaceAfter=30,
+        alignment=TA_CENTER
+    )
+    
+    heading_style = ParagraphStyle(
+        'CustomHeading',
+        parent=styles['Heading2'],
+        fontSize=14,
+        textColor=colors.HexColor('#0F172A'),
+        spaceAfter=12,
+        spaceBefore=12
+    )
+    
+    normal_style = styles['BodyText']
+    
+    story = []
+    
+    # Title
+    story.append(Paragraph("PHEWS - Risk Assessment Report", title_style))
+    story.append(Spacer(1, 12))
+    
+    # Zone Information
+    story.append(Paragraph(f"<b>Zone:</b> {zone_data['zone_name']}", normal_style))
+    if 'district' in zone_data:
+        story.append(Paragraph(f"<b>District:</b> {zone_data['district']}", normal_style))
+    story.append(Paragraph(f"<b>State:</b> {zone_data['state']}", normal_style))
+    story.append(Paragraph(f"<b>Population:</b> {zone_data.get('population', 'N/A'):,}", normal_style))
+    story.append(Paragraph(f"<b>Report Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}", normal_style))
+    story.append(Spacer(1, 20))
+    
+    # Risk Assessment
+    story.append(Paragraph("Risk Assessment Summary", heading_style))
+    
+    risk_color_map = {
+        'low': colors.HexColor('#10B981'),
+        'moderate': colors.HexColor('#F59E0B'),
+        'elevated': colors.HexColor('#F97316'),
+        'high': colors.HexColor('#EF4444')
+    }
+    
+    risk_data = [
+        ['Risk Level', zone_data['risk_level'].upper()],
+        ['Confidence Score', f"{zone_data['confidence']}%"],
+        ['Trend Direction', zone_data.get('trend_direction', 'stable').title()],
+        ['Escalation Probability', f"{zone_data.get('escalation_probability', 0)}%"],
+    ]
+    
+    risk_table = Table(risk_data, colWidths=[2.5*inch, 3*inch])
+    risk_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F8FAFC')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#0F172A')),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 11),
+        ('PADDING', (0, 0), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#E2E8F0'))
+    ]))
+    
+    story.append(risk_table)
+    story.append(Spacer(1, 20))
+    
+    # Contributing Factors
+    if zone_data.get('contributing_factors'):
+        story.append(Paragraph("Key Contributing Factors", heading_style))
+        for idx, factor in enumerate(zone_data['contributing_factors'][:5], 1):
+            story.append(Paragraph(
+                f"{idx}. {factor['factor']} (Strength: {factor['strength']}%, Importance: {factor['importance']}%)",
+                normal_style
+            ))
+        story.append(Spacer(1, 20))
+    
+    # Environmental Indicators
+    if zone_data.get('environmental_indicators'):
+        story.append(Paragraph("Environmental Indicators", heading_style))
+        env_data = [[k.replace('_', ' ').title(), f"{v}%"] 
+                    for k, v in zone_data['environmental_indicators'].items()]
+        
+        env_table = Table(env_data, colWidths=[3*inch, 2.5*inch])
+        env_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F8FAFC')),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#0F172A')),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('PADDING', (0, 0), (-1, -1), 6),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#E2E8F0'))
+        ]))
+        
+        story.append(env_table)
+        story.append(Spacer(1, 20))
+    
+    # AI Suggested Actions
+    if zone_data.get('ai_suggested_actions'):
+        story.append(Paragraph("AI-Recommended Actions", heading_style))
+        for idx, action in enumerate(zone_data['ai_suggested_actions'], 1):
+            story.append(Paragraph(f"{idx}. {action}", normal_style))
+        story.append(Spacer(1, 20))
+    
+    # Historical Summary
+    story.append(Paragraph("Historical Trend Summary", heading_style))
+    if zone_data.get('historical_data'):
+        recent_data = zone_data['historical_data'][-7:]
+        story.append(Paragraph(
+            f"Recent 7-day case trend shows an average of {sum(d['cases'] for d in recent_data) // len(recent_data)} cases per day.",
+            normal_style
+        ))
+    
+    story.append(Spacer(1, 30))
+    
+    # Footer
+    story.append(Paragraph(
+        "<i>This report is generated by PHEWS AI Risk Assessment System. "
+        "For official use by health authorities only.</i>",
+        ParagraphStyle('Footer', parent=normal_style, fontSize=9, textColor=colors.grey)
+    ))
+    
+    doc.build(story)
+    buffer.seek(0)
+    return buffer
+
+@api_router.get("/admin/zones/{zone_id}/export-pdf")
+async def export_zone_pdf(zone_id: str, user: dict = Depends(require_admin)):
+    """Export zone risk report as PDF"""
+    zone = await db.risk_zones.find_one({"zone_id": zone_id}, {"_id": 0})
+    
+    if not zone:
+        raise HTTPException(status_code=404, detail="Zone not found")
+    
+    pdf_buffer = generate_pdf_report(zone)
+    
+    filename = f"PHEWS_Risk_Report_{zone['zone_name'].replace(' ', '_')}_{datetime.now().strftime('%Y%m%d')}.pdf"
+    
+    return Response(
+        content=pdf_buffer.getvalue(),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
+
 async def seed_initial_data():
     admin = await db.users.find_one({"email": "admin@phews.gov.in"})
     if not admin:
