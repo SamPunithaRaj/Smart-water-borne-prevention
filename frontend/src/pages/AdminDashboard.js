@@ -113,6 +113,34 @@ const AdminDashboard = () => {
     navigate("/");
   };
 
+  const handleExportPDF = async () => {
+    if (!selectedZone) {
+      toast.error("Please select a zone first");
+      return;
+    }
+    
+    try {
+      toast.info("Generating PDF report...");
+      const response = await axios.get(
+        `${API}/admin/zones/${selectedZone.zone_id}/export-pdf`,
+        { responseType: 'blob' }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `PHEWS_Report_${selectedZone.zone_name.replace(' ', '_')}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      toast.success("PDF report downloaded successfully");
+    } catch (error) {
+      console.error("Failed to export PDF:", error);
+      toast.error("Failed to generate PDF report");
+    }
+  };
+
   const getTrendIcon = (direction) => {
     if (direction === "rising") return <TrendingUp className="w-4 h-4 text-[#ff5757]" />;
     if (direction === "declining") return <TrendingDown className="w-4 h-4 text-[#00d4aa]" />;
