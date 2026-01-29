@@ -410,11 +410,11 @@ const AdminDashboard = () => {
       </div>
 
       <Dialog open={advisoryOpen} onOpenChange={setAdvisoryOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Publish Health Advisory</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 mt-4">
+          <div className="space-y-4 mt-4 pb-4">
             <div>
               <label className="text-sm font-medium text-[#0a2540] mb-2 block">Title</label>
               <input
