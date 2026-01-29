@@ -174,6 +174,19 @@ const VolunteerDashboard = () => {
 
       <div className="pt-20 pb-8 px-6">
         <div className="max-w-5xl mx-auto">
+          {/* Success Banner */}
+          {showSuccessBanner && (
+            <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3 slide-down" data-testid="success-banner">
+              <div className="w-10 h-10 bg-green-100 dark:bg-green-900/40 rounded-full flex items-center justify-center">
+                <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-green-900 dark:text-green-100">Report Processed Successfully</h3>
+                <p className="text-sm text-green-700 dark:text-green-300">Your zone update has been analyzed by our AI system and integrated into the risk assessment.</p>
+              </div>
+            </div>
+          )}
+          
           <div className="stripe-card p-6 mb-6 fade-in" data-testid="volunteer-info-card">
             <div className="flex items-start justify-between">
               <div>
