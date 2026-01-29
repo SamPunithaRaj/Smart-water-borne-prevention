@@ -135,6 +135,7 @@ class PublicUserCreate(BaseModel):
     name: str
     zone_id: str
     locality: str
+    mobile_number: str
 
 class VolunteerCreate(BaseModel):
     email: EmailStr
@@ -143,6 +144,7 @@ class VolunteerCreate(BaseModel):
     volunteer_id: str
     assigned_zone: str
     locality: str
+    mobile_number: str
 
 class UserLogin(BaseModel):
     email: EmailStr
