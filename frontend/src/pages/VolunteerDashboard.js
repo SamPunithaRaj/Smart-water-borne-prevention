@@ -75,7 +75,7 @@ const VolunteerDashboard = () => {
         ...reportForm,
         estimated_affected: parseInt(reportForm.estimated_affected)
       });
-      toast.success("Report submitted and processed by AI");
+      toast.success("✓ Report submitted and processed by AI");
       setReportOpen(false);
       setReportForm({
         estimated_affected: "",
@@ -85,7 +85,28 @@ const VolunteerDashboard = () => {
         sanitation_issue: false,
         notes: ""
       });
-      fetchDashboard();
+      await fetchDashboard();
+      
+      // Show success banner
+      setShowSuccessBanner(true);
+      setTimeout(() => setShowSuccessBanner(false), 5000);
+      
+      // Smooth scroll to zone status after successful submission
+      setTimeout(() => {
+        if (zoneStatusRef.current) {
+          zoneStatusRef.current.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start',
+            inline: 'nearest'
+          });
+          
+          // Add highlight effect
+          zoneStatusRef.current.classList.add('highlight-pulse');
+          setTimeout(() => {
+            zoneStatusRef.current?.classList.remove('highlight-pulse');
+          }, 2000);
+        }
+      }, 300);
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to submit report");
     } finally {
