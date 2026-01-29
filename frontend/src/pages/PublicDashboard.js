@@ -1,6 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { useLanguage } from "../context/LanguageContext";
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { Switch } from "../components/ui/switch";
@@ -10,6 +12,9 @@ import {
   Shield, LogOut, MapPin, TrendingUp, TrendingDown, Minus, AlertTriangle,
   ClipboardCheck, MessageSquare, BookOpen, Bell, Home, CheckCircle2
 } from "lucide-react";
+import { NotificationBell } from "../components/NotificationBell";
+import { LanguageSelector } from "../components/LanguageSelector";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
