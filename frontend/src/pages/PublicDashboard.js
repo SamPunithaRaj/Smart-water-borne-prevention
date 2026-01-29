@@ -28,6 +28,8 @@ const RISK_COLORS = {
 const PublicDashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { theme } = useTheme();
+  const { t } = useLanguage();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [checkinOpen, setCheckinOpen] = useState(false);
@@ -39,6 +41,10 @@ const PublicDashboard = () => {
     abdominal_pain: false,
     weakness: false
   });
+  
+  // Refs for smooth scrolling
+  const zoneRiskRef = useRef(null);
+  const guidanceRef = useRef(null);
 
   useEffect(() => {
     fetchDashboard();
