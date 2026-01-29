@@ -444,7 +444,14 @@ const AdminDashboard = () => {
           )}
         </div>
       </div>
+    ) : (
+      <div className="p-6 h-[calc(100vh-128px)] overflow-y-auto">
+        <FieldEvidenceViewer />
+      </div>
+    )}
+    </div>
 
+      {/* Dialogs - outside conditional */}
       <Dialog open={advisoryOpen} onOpenChange={setAdvisoryOpen}>
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
