@@ -201,13 +201,46 @@ const AdminDashboard = () => {
         </div>
       </nav>
 
-      <div className="pt-16 flex h-[calc(100vh-64px)]">
-        <div className="flex-1 p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-semibold text-[#0a2540]" data-testid="admin-title">
-                Health Intelligence Command
-              </h1>
+      {/* Tab Navigation */}
+      <div className="pt-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+        <div className="px-6">
+          <div className="flex gap-2">
+            <button
+              onClick={() => setActiveTab("map")}
+              className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors border-b-2 ${
+                activeTab === "map"
+                  ? "border-teal-600 dark:border-teal-400 text-teal-600 dark:text-teal-400"
+                  : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+              data-testid="tab-map"
+            >
+              <Map className="w-4 h-4" />
+              Zone Intelligence
+            </button>
+            <button
+              onClick={() => setActiveTab("evidence")}
+              className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors border-b-2 ${
+                activeTab === "evidence"
+                  ? "border-teal-600 dark:border-teal-400 text-teal-600 dark:text-teal-400"
+                  : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+              data-testid="tab-evidence"
+            >
+              <ImageIcon className="w-4 h-4" />
+              Field Evidence
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {activeTab === "map" ? (
+        <div className="flex h-[calc(100vh-128px)]">
+          <div className="flex-1 p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-semibold text-[#0a2540] dark:text-white" data-testid="admin-title">
+                  Health Intelligence Command
+                </h1>
               <p className="text-[#425466] text-sm">Real-time AI-processed risk monitoring across India</p>
             </div>
             <div className="flex items-center gap-6">
