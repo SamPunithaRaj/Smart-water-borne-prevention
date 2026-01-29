@@ -391,6 +391,10 @@ async def register_public(user_data: PublicUserCreate):
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
     
+    # Validate mobile number format (basic validation)
+    if not user_data.mobile_number or len(user_data.mobile_number) < 10:
+        raise HTTPException(status_code=400, detail="Valid mobile number is required")
+    
     region = next((r for r in INDIA_REGIONS if r["id"] == user_data.zone_id), None)
     if not region:
         raise HTTPException(status_code=400, detail="Invalid zone selected")
@@ -404,6 +408,7 @@ async def register_public(user_data: PublicUserCreate):
         "role": "public",
         "zone_id": user_data.zone_id,
         "locality": user_data.locality,
+        "mobile_number": user_data.mobile_number,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     await db.users.insert_one(user)
