@@ -294,6 +294,11 @@ const VolunteerDashboard = () => {
               </div>
             )}
           </div>
+
+          {/* Action Panel */}
+          <div className="mt-6">
+            <ActionPanel zoneName={zone?.zone_name || "Your Zone"} />
+          </div>
         </div>
       </div>
 
