@@ -1342,6 +1342,13 @@ async def seed_initial_data():
         for region in INDIA_REGIONS:
             await recalculate_zone_risk(region["id"])
         logging.info(f"Seeded {len(INDIA_REGIONS)} risk zones with unique data")
+    
+    # Auto-generate notifications for high-risk zones on startup
+    try:
+        await generate_high_risk_notifications()
+        logging.info("Auto-generated notifications for high-risk zones")
+    except Exception as e:
+        logging.error(f"Failed to generate notifications: {e}")
 
 app.include_router(api_router)
 
