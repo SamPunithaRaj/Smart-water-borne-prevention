@@ -157,7 +157,7 @@ const PublicDashboard = () => {
           </div>
 
           {zone ? (
-            <div className="stripe-card p-6 mb-6 fade-in" data-testid="zone-status-card">
+            <div ref={zoneRiskRef} className="stripe-card p-6 mb-6 fade-in" data-testid="zone-status-card">
               <div className="flex items-start justify-between mb-6">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
