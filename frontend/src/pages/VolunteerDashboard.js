@@ -297,11 +297,11 @@ const VolunteerDashboard = () => {
       </div>
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Submit Field Report</DialogTitle>
           </DialogHeader>
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 space-y-4 pb-4">
             <div className="p-4 bg-[#f6f9fc] rounded-xl">
               <div className="flex items-center gap-2 text-sm text-[#425466] mb-1">
                 <MapPin className="w-4 h-4" />
