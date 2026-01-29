@@ -216,7 +216,7 @@ const VolunteerDashboard = () => {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-4 mb-6">
+          <div ref={zoneStatusRef} className="grid md:grid-cols-3 gap-4 mb-6">
             <div className="stripe-card p-5">
               <div className="text-sm text-[#425466] mb-1">Total Reports</div>
               <div className="text-3xl font-semibold text-[#0a2540]">{dashboard?.total_reports || 0}</div>
