@@ -18,7 +18,8 @@ const VolunteerRegisterPage = () => {
     password: "",
     volunteer_id: "",
     assigned_zone: "",
-    locality: ""
+    locality: "",
+    mobile_number: ""
   });
 
   useEffect(() => {
