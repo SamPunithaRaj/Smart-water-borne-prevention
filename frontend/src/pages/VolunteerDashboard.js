@@ -28,6 +28,8 @@ const RISK_COLORS = {
 const VolunteerDashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { theme } = useTheme();
+  const { t } = useLanguage();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [reportOpen, setReportOpen] = useState(false);
@@ -40,6 +42,11 @@ const VolunteerDashboard = () => {
     sanitation_issue: false,
     notes: ""
   });
+  const [showSuccessBanner, setShowSuccessBanner] = useState(false);
+  
+  // Refs for smooth scrolling
+  const zoneStatusRef = useRef(null);
+  const reportsRef = useRef(null);
 
   useEffect(() => {
     fetchDashboard();
