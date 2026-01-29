@@ -31,31 +31,94 @@ api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
 INDIA_REGIONS = [
-    {"id": "mumbai_central", "name": "Mumbai Central", "state": "Maharashtra", "lat": 19.076, "lng": 72.8777, "population": 125000},
-    {"id": "mumbai_east", "name": "Mumbai East", "state": "Maharashtra", "lat": 19.05, "lng": 72.92, "population": 98000},
-    {"id": "delhi_north", "name": "Delhi North", "state": "Delhi", "lat": 28.7041, "lng": 77.1025, "population": 180000},
-    {"id": "delhi_south", "name": "Delhi South", "state": "Delhi", "lat": 28.52, "lng": 77.22, "population": 145000},
-    {"id": "bangalore_central", "name": "Bangalore Central", "state": "Karnataka", "lat": 12.9716, "lng": 77.5946, "population": 110000},
-    {"id": "bangalore_whitefield", "name": "Bangalore Whitefield", "state": "Karnataka", "lat": 12.97, "lng": 77.75, "population": 85000},
-    {"id": "chennai_north", "name": "Chennai North", "state": "Tamil Nadu", "lat": 13.12, "lng": 80.27, "population": 95000},
-    {"id": "chennai_central", "name": "Chennai Central", "state": "Tamil Nadu", "lat": 13.0827, "lng": 80.2707, "population": 120000},
-    {"id": "kolkata_central", "name": "Kolkata Central", "state": "West Bengal", "lat": 22.5726, "lng": 88.3639, "population": 135000},
-    {"id": "kolkata_south", "name": "Kolkata South", "state": "West Bengal", "lat": 22.48, "lng": 88.35, "population": 88000},
-    {"id": "hyderabad_central", "name": "Hyderabad Central", "state": "Telangana", "lat": 17.385, "lng": 78.4867, "population": 105000},
-    {"id": "hyderabad_secunderabad", "name": "Secunderabad", "state": "Telangana", "lat": 17.44, "lng": 78.50, "population": 78000},
-    {"id": "pune_central", "name": "Pune Central", "state": "Maharashtra", "lat": 18.5204, "lng": 73.8567, "population": 92000},
-    {"id": "ahmedabad_west", "name": "Ahmedabad West", "state": "Gujarat", "lat": 23.0225, "lng": 72.5714, "population": 115000},
-    {"id": "jaipur_central", "name": "Jaipur Central", "state": "Rajasthan", "lat": 26.9124, "lng": 75.7873, "population": 88000},
-    {"id": "lucknow_central", "name": "Lucknow Central", "state": "Uttar Pradesh", "lat": 26.8467, "lng": 80.9462, "population": 95000},
-    {"id": "patna_central", "name": "Patna Central", "state": "Bihar", "lat": 25.5941, "lng": 85.1376, "population": 78000},
-    {"id": "bhopal_central", "name": "Bhopal Central", "state": "Madhya Pradesh", "lat": 23.2599, "lng": 77.4126, "population": 82000},
-    {"id": "varanasi_central", "name": "Varanasi Central", "state": "Uttar Pradesh", "lat": 25.3176, "lng": 82.9739, "population": 72000},
-    {"id": "guwahati_central", "name": "Guwahati Central", "state": "Assam", "lat": 26.1445, "lng": 91.7362, "population": 65000},
-    {"id": "thiruvananthapuram", "name": "Thiruvananthapuram", "state": "Kerala", "lat": 8.5241, "lng": 76.9366, "population": 58000},
-    {"id": "coimbatore_central", "name": "Coimbatore Central", "state": "Tamil Nadu", "lat": 11.0168, "lng": 76.9558, "population": 68000},
-    {"id": "nagpur_central", "name": "Nagpur Central", "state": "Maharashtra", "lat": 21.1458, "lng": 79.0882, "population": 75000},
-    {"id": "visakhapatnam", "name": "Visakhapatnam", "state": "Andhra Pradesh", "lat": 17.6868, "lng": 83.2185, "population": 62000},
-    {"id": "indore_central", "name": "Indore Central", "state": "Madhya Pradesh", "lat": 22.7196, "lng": 75.8577, "population": 70000},
+    # Maharashtra Districts
+    {"id": "mumbai_city", "name": "Mumbai City", "district": "Mumbai", "state": "Maharashtra", "lat": 19.076, "lng": 72.8777, "population": 1250000, "type": "district"},
+    {"id": "mumbai_suburban", "name": "Mumbai Suburban", "district": "Mumbai Suburban", "state": "Maharashtra", "lat": 19.15, "lng": 72.88, "population": 980000, "type": "district"},
+    {"id": "thane", "name": "Thane", "district": "Thane", "state": "Maharashtra", "lat": 19.218, "lng": 72.978, "population": 850000, "type": "district"},
+    {"id": "pune", "name": "Pune", "district": "Pune", "state": "Maharashtra", "lat": 18.5204, "lng": 73.8567, "population": 920000, "type": "district"},
+    {"id": "nagpur", "name": "Nagpur", "district": "Nagpur", "state": "Maharashtra", "lat": 21.1458, "lng": 79.0882, "population": 750000, "type": "district"},
+    {"id": "nashik", "name": "Nashik", "district": "Nashik", "state": "Maharashtra", "lat": 19.9975, "lng": 73.7898, "population": 520000, "type": "district"},
+    {"id": "aurangabad", "name": "Aurangabad", "district": "Aurangabad", "state": "Maharashtra", "lat": 19.8762, "lng": 75.3433, "population": 480000, "type": "district"},
+    {"id": "solapur", "name": "Solapur", "district": "Solapur", "state": "Maharashtra", "lat": 17.6599, "lng": 75.9064, "population": 410000, "type": "district"},
+    
+    # Delhi Districts
+    {"id": "new_delhi", "name": "New Delhi", "district": "New Delhi", "state": "Delhi", "lat": 28.6139, "lng": 77.2090, "population": 1800000, "type": "district"},
+    {"id": "north_delhi", "name": "North Delhi", "district": "North Delhi", "state": "Delhi", "lat": 28.7041, "lng": 77.1025, "population": 1450000, "type": "district"},
+    {"id": "south_delhi", "name": "South Delhi", "district": "South Delhi", "state": "Delhi", "lat": 28.52, "lng": 77.22, "population": 1350000, "type": "district"},
+    {"id": "east_delhi", "name": "East Delhi", "district": "East Delhi", "state": "Delhi", "lat": 28.65, "lng": 77.30, "population": 1280000, "type": "district"},
+    {"id": "west_delhi", "name": "West Delhi", "district": "West Delhi", "state": "Delhi", "lat": 28.65, "lng": 77.10, "population": 1200000, "type": "district"},
+    
+    # Karnataka Districts
+    {"id": "bengaluru_urban", "name": "Bengaluru Urban", "district": "Bengaluru Urban", "state": "Karnataka", "lat": 12.9716, "lng": 77.5946, "population": 1100000, "type": "district"},
+    {"id": "bengaluru_rural", "name": "Bengaluru Rural", "district": "Bengaluru Rural", "state": "Karnataka", "lat": 13.15, "lng": 77.60, "population": 480000, "type": "district"},
+    {"id": "mysuru", "name": "Mysuru", "district": "Mysuru", "state": "Karnataka", "lat": 12.2958, "lng": 76.6394, "population": 540000, "type": "district"},
+    {"id": "mangaluru", "name": "Mangaluru", "district": "Dakshina Kannada", "state": "Karnataka", "lat": 12.9141, "lng": 74.8560, "population": 420000, "type": "district"},
+    {"id": "hubli", "name": "Hubli", "district": "Dharwad", "state": "Karnataka", "lat": 15.3647, "lng": 75.1240, "population": 380000, "type": "district"},
+    
+    # Tamil Nadu Districts
+    {"id": "chennai", "name": "Chennai", "district": "Chennai", "state": "Tamil Nadu", "lat": 13.0827, "lng": 80.2707, "population": 1200000, "type": "district"},
+    {"id": "coimbatore", "name": "Coimbatore", "district": "Coimbatore", "state": "Tamil Nadu", "lat": 11.0168, "lng": 76.9558, "population": 680000, "type": "district"},
+    {"id": "madurai", "name": "Madurai", "district": "Madurai", "state": "Tamil Nadu", "lat": 9.9252, "lng": 78.1198, "population": 560000, "type": "district"},
+    {"id": "tiruchirappalli", "name": "Tiruchirappalli", "district": "Tiruchirappalli", "state": "Tamil Nadu", "lat": 10.7905, "lng": 78.7047, "population": 480000, "type": "district"},
+    {"id": "salem", "name": "Salem", "district": "Salem", "state": "Tamil Nadu", "lat": 11.6643, "lng": 78.1460, "population": 420000, "type": "district"},
+    
+    # West Bengal Districts
+    {"id": "kolkata", "name": "Kolkata", "district": "Kolkata", "state": "West Bengal", "lat": 22.5726, "lng": 88.3639, "population": 1350000, "type": "district"},
+    {"id": "north_24_parganas", "name": "North 24 Parganas", "district": "North 24 Parganas", "state": "West Bengal", "lat": 22.62, "lng": 88.42, "population": 920000, "type": "district"},
+    {"id": "south_24_parganas", "name": "South 24 Parganas", "district": "South 24 Parganas", "state": "West Bengal", "lat": 22.16, "lng": 88.43, "population": 850000, "type": "district"},
+    {"id": "howrah", "name": "Howrah", "district": "Howrah", "state": "West Bengal", "lat": 22.58, "lng": 88.31, "population": 680000, "type": "district"},
+    
+    # Telangana Districts
+    {"id": "hyderabad", "name": "Hyderabad", "district": "Hyderabad", "state": "Telangana", "lat": 17.385, "lng": 78.4867, "population": 1050000, "type": "district"},
+    {"id": "rangareddy", "name": "Rangareddy", "district": "Rangareddy", "state": "Telangana", "lat": 17.30, "lng": 78.30, "population": 580000, "type": "district"},
+    {"id": "warangal", "name": "Warangal", "district": "Warangal", "state": "Telangana", "lat": 17.9689, "lng": 79.5941, "population": 420000, "type": "district"},
+    
+    # Gujarat Districts
+    {"id": "ahmedabad", "name": "Ahmedabad", "district": "Ahmedabad", "state": "Gujarat", "lat": 23.0225, "lng": 72.5714, "population": 1150000, "type": "district"},
+    {"id": "surat", "name": "Surat", "district": "Surat", "state": "Gujarat", "lat": 21.1702, "lng": 72.8311, "population": 820000, "type": "district"},
+    {"id": "vadodara", "name": "Vadodara", "district": "Vadodara", "state": "Gujarat", "lat": 22.3072, "lng": 73.1812, "population": 620000, "type": "district"},
+    {"id": "rajkot", "name": "Rajkot", "district": "Rajkot", "state": "Gujarat", "lat": 22.3039, "lng": 70.8022, "population": 520000, "type": "district"},
+    
+    # Rajasthan Districts
+    {"id": "jaipur", "name": "Jaipur", "district": "Jaipur", "state": "Rajasthan", "lat": 26.9124, "lng": 75.7873, "population": 880000, "type": "district"},
+    {"id": "jodhpur", "name": "Jodhpur", "district": "Jodhpur", "state": "Rajasthan", "lat": 26.2389, "lng": 73.0243, "population": 520000, "type": "district"},
+    {"id": "kota", "name": "Kota", "district": "Kota", "state": "Rajasthan", "lat": 25.2138, "lng": 75.8648, "population": 380000, "type": "district"},
+    
+    # Uttar Pradesh Districts
+    {"id": "lucknow", "name": "Lucknow", "district": "Lucknow", "state": "Uttar Pradesh", "lat": 26.8467, "lng": 80.9462, "population": 950000, "type": "district"},
+    {"id": "kanpur", "name": "Kanpur", "district": "Kanpur Nagar", "state": "Uttar Pradesh", "lat": 26.4499, "lng": 80.3319, "population": 820000, "type": "district"},
+    {"id": "varanasi", "name": "Varanasi", "district": "Varanasi", "state": "Uttar Pradesh", "lat": 25.3176, "lng": 82.9739, "population": 720000, "type": "district"},
+    {"id": "agra", "name": "Agra", "district": "Agra", "state": "Uttar Pradesh", "lat": 27.1767, "lng": 78.0081, "population": 680000, "type": "district"},
+    {"id": "allahabad", "name": "Prayagraj", "district": "Prayagraj", "state": "Uttar Pradesh", "lat": 25.4358, "lng": 81.8463, "population": 580000, "type": "district"},
+    
+    # Bihar Districts
+    {"id": "patna", "name": "Patna", "district": "Patna", "state": "Bihar", "lat": 25.5941, "lng": 85.1376, "population": 780000, "type": "district"},
+    {"id": "gaya", "name": "Gaya", "district": "Gaya", "state": "Bihar", "lat": 24.7955, "lng": 85.0002, "population": 420000, "type": "district"},
+    {"id": "muzaffarpur", "name": "Muzaffarpur", "district": "Muzaffarpur", "state": "Bihar", "lat": 26.1225, "lng": 85.3906, "population": 380000, "type": "district"},
+    
+    # Madhya Pradesh Districts
+    {"id": "bhopal", "name": "Bhopal", "district": "Bhopal", "state": "Madhya Pradesh", "lat": 23.2599, "lng": 77.4126, "population": 820000, "type": "district"},
+    {"id": "indore", "name": "Indore", "district": "Indore", "state": "Madhya Pradesh", "lat": 22.7196, "lng": 75.8577, "population": 700000, "type": "district"},
+    {"id": "jabalpur", "name": "Jabalpur", "district": "Jabalpur", "state": "Madhya Pradesh", "lat": 23.1815, "lng": 79.9864, "population": 520000, "type": "district"},
+    {"id": "gwalior", "name": "Gwalior", "district": "Gwalior", "state": "Madhya Pradesh", "lat": 26.2183, "lng": 78.1828, "population": 480000, "type": "district"},
+    
+    # Kerala Districts
+    {"id": "thiruvananthapuram", "name": "Thiruvananthapuram", "district": "Thiruvananthapuram", "state": "Kerala", "lat": 8.5241, "lng": 76.9366, "population": 580000, "type": "district"},
+    {"id": "kochi", "name": "Kochi", "district": "Ernakulam", "state": "Kerala", "lat": 9.9312, "lng": 76.2673, "population": 520000, "type": "district"},
+    {"id": "kozhikode", "name": "Kozhikode", "district": "Kozhikode", "state": "Kerala", "lat": 11.2588, "lng": 75.7804, "population": 420000, "type": "district"},
+    
+    # Andhra Pradesh Districts
+    {"id": "visakhapatnam", "name": "Visakhapatnam", "district": "Visakhapatnam", "state": "Andhra Pradesh", "lat": 17.6868, "lng": 83.2185, "population": 620000, "type": "district"},
+    {"id": "vijayawada", "name": "Vijayawada", "district": "Krishna", "state": "Andhra Pradesh", "lat": 16.5062, "lng": 80.6480, "population": 540000, "type": "district"},
+    {"id": "guntur", "name": "Guntur", "district": "Guntur", "state": "Andhra Pradesh", "lat": 16.3067, "lng": 80.4365, "population": 420000, "type": "district"},
+    
+    # Assam Districts
+    {"id": "guwahati", "name": "Guwahati", "district": "Kamrup Metropolitan", "state": "Assam", "lat": 26.1445, "lng": 91.7362, "population": 650000, "type": "district"},
+    {"id": "dibrugarh", "name": "Dibrugarh", "district": "Dibrugarh", "state": "Assam", "lat": 27.4728, "lng": 94.9120, "population": 320000, "type": "district"},
+    
+    # Punjab Districts
+    {"id": "ludhiana", "name": "Ludhiana", "district": "Ludhiana", "state": "Punjab", "lat": 30.9010, "lng": 75.8573, "population": 620000, "type": "district"},
+    {"id": "amritsar", "name": "Amritsar", "district": "Amritsar", "state": "Punjab", "lat": 31.6340, "lng": 74.8723, "population": 520000, "type": "district"},
 ]
 
 class PublicUserCreate(BaseModel):
