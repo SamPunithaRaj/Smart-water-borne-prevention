@@ -159,8 +159,8 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f9fc]">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
+    <div className="min-h-screen bg-[#f6f9fc] dark:bg-slate-950">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800">
         <div className="px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
@@ -168,25 +168,28 @@ const AdminDashboard = () => {
                 <Shield className="w-5 h-5 text-white" />
               </div>
               <div>
-                <span className="text-lg font-semibold text-[#0a2540]">PHEWS</span>
-                <span className="text-xs text-[#425466] ml-2 px-2 py-0.5 bg-[#635bff]/8 rounded-full">Admin</span>
+                <span className="text-lg font-semibold text-[#0a2540] dark:text-white">PHEWS</span>
+                <span className="text-xs text-[#425466] dark:text-slate-400 ml-2 px-2 py-0.5 bg-[#635bff]/8 rounded-full">Admin</span>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageSelector />
+            <NotificationBell />
             <button
               onClick={() => setAdvisoryOpen(true)}
               className="flex items-center gap-2 px-4 py-2 bg-[#635bff] text-white rounded-lg font-medium hover:bg-[#5851e6] transition-colors"
               data-testid="publish-advisory-btn"
             >
               <Bell className="w-4 h-4" />
-              Publish Advisory
+              {t('dashboard.publishAdvisory')}
             </button>
-            <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-              <span className="text-sm text-[#425466]">{user?.name}</span>
+            <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-slate-700">
+              <span className="text-sm text-[#425466] dark:text-slate-400">{user?.name}</span>
               <button
                 onClick={handleLogout}
-                className="p-2 text-[#425466] hover:text-[#0a2540] transition-colors"
+                className="p-2 text-[#425466] dark:text-slate-400 hover:text-[#0a2540] dark:hover:text-white transition-colors"
                 data-testid="logout-btn"
               >
                 <LogOut className="w-5 h-5" />
