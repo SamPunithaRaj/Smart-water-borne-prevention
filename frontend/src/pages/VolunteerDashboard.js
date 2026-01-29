@@ -15,6 +15,7 @@ import {
 import { NotificationBell } from "../components/NotificationBell";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { ActionPanel } from "../components/ActionPanel";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
