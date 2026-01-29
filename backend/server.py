@@ -830,7 +830,7 @@ async def get_volunteer_dashboard(user: dict = Depends(require_volunteer)):
         "zone": zone,
         "my_reports": my_reports,
         "total_reports": len(my_reports)
-
+    }
 
 # ============ FIELD EVIDENCE MODULE ============
 
