@@ -364,15 +364,26 @@ const AdminDashboard = () => {
               </div>
 
               <div className="mb-6">
-                <h3 className="text-sm font-medium text-[#0a2540] mb-3">Environmental Indicators</h3>
+                <h3 className="text-sm font-medium text-[#0a2540] dark:text-white mb-3">Environmental Indicators</h3>
                 <div className="grid grid-cols-2 gap-2">
                   {Object.entries(selectedZone.environmental_indicators || {}).map(([key, value]) => (
-                    <div key={key} className="p-3 bg-[#f6f9fc] rounded-lg">
-                      <div className="text-xs text-[#425466] capitalize">{key.replace(/_/g, " ")}</div>
-                      <div className="text-lg font-semibold text-[#0a2540]">{value}%</div>
+                    <div key={key} className="p-3 bg-[#f6f9fc] dark:bg-slate-800 rounded-lg">
+                      <div className="text-xs text-[#425466] dark:text-slate-400 capitalize">{key.replace(/_/g, " ")}</div>
+                      <div className="text-lg font-semibold text-[#0a2540] dark:text-white">{value}%</div>
                     </div>
                   ))}
                 </div>
+              </div>
+
+              <div className="flex gap-2 mb-4">
+                <button
+                  onClick={handleExportPDF}
+                  className="flex-1 py-3 px-4 bg-[#635bff] text-white rounded-xl font-medium hover:bg-[#5851e6] transition-colors flex items-center justify-center gap-2"
+                  data-testid="export-pdf-btn"
+                >
+                  <Download className="w-4 h-4" />
+                  {t('dashboard.exportPDF')}
+                </button>
               </div>
 
               <button
@@ -380,11 +391,11 @@ const AdminDashboard = () => {
                   setOverrideForm({ risk_level: selectedZone.risk_level, justification: "" });
                   setOverrideOpen(true);
                 }}
-                className="w-full py-3 px-4 border-2 border-dashed border-gray-200 rounded-xl text-[#425466] font-medium hover:border-[#635bff] hover:text-[#635bff] transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 border-2 border-dashed border-gray-200 dark:border-slate-700 rounded-xl text-[#425466] dark:text-slate-400 font-medium hover:border-[#635bff] hover:text-[#635bff] dark:hover:text-[#635bff] transition-colors flex items-center justify-center gap-2"
                 data-testid="override-btn"
               >
                 <AlertTriangle className="w-4 h-4" />
-                Emergency Override
+                {t('dashboard.emergencyOverride')}
               </button>
             </div>
           ) : (
