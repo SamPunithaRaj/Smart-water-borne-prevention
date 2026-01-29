@@ -313,11 +313,11 @@ const PublicDashboard = () => {
       </div>
 
       <Dialog open={checkinOpen} onOpenChange={setCheckinOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Weekly Health Check-in</DialogTitle>
           </DialogHeader>
-          <div className="mt-4">
+          <div className="mt-4 pb-4">
             <p className="text-sm text-[#425466] mb-6">
               Have you experienced any of the following symptoms in the past week?
             </p>
