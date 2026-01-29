@@ -435,6 +435,10 @@ async def register_volunteer(user_data: VolunteerCreate):
     if not user_data.volunteer_id or len(user_data.volunteer_id) < 6:
         raise HTTPException(status_code=400, detail="Volunteer ID must be at least 6 characters")
     
+    # Validate mobile number format (basic validation)
+    if not user_data.mobile_number or len(user_data.mobile_number) < 10:
+        raise HTTPException(status_code=400, detail="Valid mobile number is required")
+    
     region = next((r for r in INDIA_REGIONS if r["id"] == user_data.assigned_zone), None)
     if not region:
         raise HTTPException(status_code=400, detail="Invalid zone selected")
@@ -449,6 +453,7 @@ async def register_volunteer(user_data: VolunteerCreate):
         "volunteer_id": user_data.volunteer_id,
         "assigned_zone": user_data.assigned_zone,
         "locality": user_data.locality,
+        "mobile_number": user_data.mobile_number,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     await db.users.insert_one(user)
