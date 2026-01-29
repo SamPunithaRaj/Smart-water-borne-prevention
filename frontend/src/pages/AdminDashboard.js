@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { useLanguage } from "../context/LanguageContext";
 import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart, Area } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
@@ -9,8 +11,11 @@ import { toast } from "sonner";
 import axios from "axios";
 import { 
   Shield, LogOut, MapPin, TrendingUp, TrendingDown, Minus, AlertTriangle,
-  Activity, Users, FileText, Bell, ChevronRight, Zap, Info, Check
+  Activity, Users, FileText, Bell, ChevronRight, Zap, Info, Check, Download
 } from "lucide-react";
+import { NotificationBell } from "../components/NotificationBell";
+import { LanguageSelector } from "../components/LanguageSelector";
+import { ThemeToggle } from "../components/ThemeToggle";
 import "leaflet/dist/leaflet.css";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
