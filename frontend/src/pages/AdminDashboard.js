@@ -549,6 +549,12 @@ const AdminDashboard = () => {
         </DialogContent>
       </Dialog>
     </div>
+    ) : (
+      <div className="p-6 h-[calc(100vh-128px)] overflow-y-auto">
+        <FieldEvidenceViewer />
+      </div>
+    )}
+    </div>
   );
 };
 
