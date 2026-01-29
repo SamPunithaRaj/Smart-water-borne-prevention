@@ -188,7 +188,8 @@ class AdvisoryCreate(BaseModel):
     preventive_actions: List[str]
 
 class ZoneOverride(BaseModel):
-
+    risk_level: str
+    justification: str
 
 class FieldEvidenceSubmit(BaseModel):
     message: str
