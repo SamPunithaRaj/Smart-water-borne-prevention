@@ -148,6 +148,27 @@ const PublicRegisterPage = () => {
               />
             </div>
 
+            <div>
+              <label className="text-sm font-medium text-[#0a2540] mb-2 block">
+                Mobile Number
+              </label>
+              <input
+                type="tel"
+                className="stripe-input"
+                placeholder="10-digit mobile number"
+                value={formData.mobile_number}
+                onChange={(e) => setFormData({ ...formData, mobile_number: e.target.value.replace(/\D/g, '') })}
+                required
+                minLength={10}
+                maxLength={10}
+                pattern="[0-9]{10}"
+                data-testid="register-mobile"
+              />
+              <p className="text-xs text-[#425466] mt-1">
+                📱 For zone-specific alerts and health updates only. Your privacy is protected.
+              </p>
+            </div>
+
             <button 
               type="submit" 
               className="stripe-btn w-full py-3 flex items-center justify-center gap-2 mt-6"
