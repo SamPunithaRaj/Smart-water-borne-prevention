@@ -1072,14 +1072,29 @@ async def generate_high_risk_notifications():
             "• Keep ORS packets ready"
         ])
         
-        # Get users in this zone
-        public_users = await db.users.find({"role": "public", "zone_id": zone["zone_id"]}, {"_id": 0}).to_list(1000)
-        volunteers = await db.users.find({"role": "volunteer", "assigned_zone": zone["zone_id"]}, {"_id": 0}).to_list(100)
+        # Get users in this zone (with mobile numbers)
+        public_users = await db.users.find({"role": "public", "zone_id": zone["zone_id"]}, {"_id": 0, "id": 1, "name": 1, "mobile_number": 1}).to_list(1000)
+        volunteers = await db.users.find({"role": "volunteer", "assigned_zone": zone["zone_id"]}, {"_id": 0, "id": 1, "name": 1, "mobile_number": 1}).to_list(100)
         
-        recipient_ids = [u["id"] for u in public_users] + [v["id"] for v in volunteers]
+        all_recipients = public_users + volunteers
+        recipient_ids = [u["id"] for u in all_recipients]
         
         if not recipient_ids:
             continue
+        
+        # Create simulated SMS messages for demo
+        sms_messages = []
+        for recipient in all_recipients:
+            mobile = recipient.get("mobile_number", "N/A")
+            # Mask mobile number for privacy (show only last 4 digits)
+            masked_mobile = f"***-***-{mobile[-4:]}" if len(mobile) >= 4 else "****"
+            
+            sms_messages.append({
+                "recipient_id": recipient["id"],
+                "recipient_name": recipient["name"],
+                "mobile_number": masked_mobile,
+                "message": f"[DEMO SMS] PHEWS ALERT: {zone['zone_name']} is now HIGH RISK ({zone['confidence']}% confidence). {preventive_guidance.replace(chr(10), ' ')} - National Health Helpline: 104"
+            })
         
         notification = {
             "id": str(uuid.uuid4()),
@@ -1092,6 +1107,7 @@ async def generate_high_risk_notifications():
             "preventive_guidance": preventive_guidance,
             "recipients": recipient_ids,
             "recipient_count": len(recipient_ids),
+            "sms_messages": sms_messages,
             "type": "auto_high_risk",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "read_by": []
