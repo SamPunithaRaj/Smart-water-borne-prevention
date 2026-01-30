@@ -569,8 +569,21 @@ const AdminDashboard = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Zone Alert Panel */}
+      {showZoneAlert && selectedZone && (
+        <ZoneAlertPanel
+          zone={selectedZone}
+          onClose={() => setShowZoneAlert(false)}
+          onAlertSent={(data) => {
+            toast.success(`Alert sent to ${data.users_notified} users`);
+            fetchDashboard();
+          }}
+        />
+      )}
     </>
   );
 };
+
 
 export default AdminDashboard;
