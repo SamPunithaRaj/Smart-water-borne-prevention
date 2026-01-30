@@ -49,7 +49,10 @@ export const ZoneAlertPanel = ({ zone, onClose, onAlertSent }) => {
         onClose();
       }, 2000);
     } catch (error) {
-      toast.error(error.response?.data?.detail || "Failed to send alert");
+      const errorMsg = typeof error.response?.data?.detail === 'string' 
+        ? error.response.data.detail 
+        : error.response?.data?.message || "Failed to send alert";
+      toast.error(errorMsg);
     } finally {
       setSending(false);
     }
