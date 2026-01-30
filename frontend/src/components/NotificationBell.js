@@ -179,43 +179,43 @@ export const NotificationBell = ({ className = "" }) => {
                               <div className="flex items-start justify-between gap-2 mb-1">
                                 <div>
                                   <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded mb-1">
-                                  {t('notifications.demoLabel')}
-                                </span>
-                                <h4 className="font-semibold text-slate-900 dark:text-white text-sm">
-                                  {t('notifications.highRiskAlert')} - {notification.zone_name}
-                                </h4>
+                                    {t('notifications.demoLabel')}
+                                  </span>
+                                  <h4 className="font-semibold text-slate-900 dark:text-white text-sm">
+                                    {t('notifications.highRiskAlert')} - {notification.zone_name}
+                                  </h4>
+                                </div>
+                                {isUnread && (
+                                  <button
+                                    onClick={() => markAsRead(notification.id)}
+                                    className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded transition-colors"
+                                    title="Mark as read"
+                                  >
+                                    <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                                  </button>
+                                )}
                               </div>
-                              {isUnread && (
-                                <button
-                                  onClick={() => markAsRead(notification.id)}
-                                  className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded transition-colors"
-                                  title="Mark as read"
-                                >
-                                  <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                                </button>
-                              )}
-                            </div>
-                            
-                            <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
-                              <strong>{notification.district}, {notification.state}</strong>
-                            </p>
-                            
-                            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                              <div className="flex items-center gap-4">
-                                <span className={`font-medium ${
-                                  isHighRisk 
-                                    ? 'text-red-600 dark:text-red-400' 
-                                    : 'text-amber-600 dark:text-amber-400'
-                                }`}>
-                                  Risk: {notification.risk_level.toUpperCase()}
-                                </span>
-                                <span>Confidence: {notification.confidence}%</span>
+                              
+                              <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
+                                <strong>{notification.district}, {notification.state}</strong>
+                              </p>
+                              
+                              <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                                <div className="flex items-center gap-4">
+                                  <span className={`font-medium ${
+                                    isHighRisk 
+                                      ? 'text-red-600 dark:text-red-400' 
+                                      : 'text-amber-600 dark:text-amber-400'
+                                  }`}>
+                                    Risk: {notification.risk_level.toUpperCase()}
+                                  </span>
+                                  <span>Confidence: {notification.confidence}%</span>
+                                </div>
                               </div>
-                            </div>
-                            
-                            <div className="mt-2 p-2 bg-white dark:bg-slate-800 rounded text-xs text-slate-700 dark:text-slate-300">
-                              <p className="font-medium mb-1">{t('notifications.preventiveGuidance')}:</p>
-                              <p className="whitespace-pre-line">{notification.preventive_guidance}</p>
+                              
+                              <div className="mt-2 p-2 bg-white dark:bg-slate-800 rounded text-xs text-slate-700 dark:text-slate-300">
+                                <p className="font-medium mb-1">{t('notifications.preventiveGuidance')}:</p>
+                                <p className="whitespace-pre-line">{notification.preventive_guidance}</p>
                             </div>
                             
                             <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
