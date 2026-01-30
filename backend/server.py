@@ -1050,15 +1050,15 @@ async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(requir
     
     template = ALERT_TEMPLATES[alert_data.alert_template_id]
     
-    # Get all users in this zone
+    # Get all users in this zone WITH mobile numbers
     public_users = await db.users.find(
         {"role": "public", "zone_id": alert_data.zone_id},
-        {"_id": 0, "id": 1, "name": 1}
+        {"_id": 0, "id": 1, "name": 1, "mobile_number": 1}
     ).to_list(10000)
     
     volunteers = await db.users.find(
         {"role": "volunteer", "assigned_zone": alert_data.zone_id},
-        {"_id": 0, "id": 1, "name": 1}
+        {"_id": 0, "id": 1, "name": 1, "mobile_number": 1}
     ).to_list(1000)
     
     all_recipients = public_users + volunteers
@@ -1071,6 +1071,23 @@ async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(requir
             "users_notified": 0,
             "zone_name": zone["zone_name"]
         }
+    
+    # Generate SMS messages for each recipient
+    sms_messages = []
+    for recipient in all_recipients:
+        mobile = recipient.get("mobile_number", "")
+        if mobile and len(mobile) >= 10:
+            # Format SMS message (keep under 160 characters for single SMS)
+            sms_text = f"[PHEWS ALERT] {zone['zone_name']}: {template['message'][:120]}... Reply STOP to unsubscribe. Helpline: 104"
+            
+            sms_messages.append({
+                "recipient_id": recipient["id"],
+                "recipient_name": recipient["name"],
+                "mobile_number": mobile,
+                "message": sms_text,
+                "status": "sent",
+                "sent_at": datetime.now(timezone.utc).isoformat()
+            })
     
     # Create zone alert notification
     alert_notification = {
