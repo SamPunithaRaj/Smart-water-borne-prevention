@@ -145,8 +145,12 @@ export const ZoneAlertPanel = ({ zone, onClose, onAlertSent }) => {
                   Alert Distribution
                 </p>
                 <p className="text-xs text-blue-700 dark:text-blue-300">
-                  This alert will be sent to <strong>all registered public users and volunteers</strong> in this zone. Recipients will receive the notification in their dashboards.
+                  This alert will be sent to <strong>all registered public users and volunteers</strong> in this zone via:
                 </p>
+                <ul className="text-xs text-blue-700 dark:text-blue-300 mt-1 ml-4 list-disc">
+                  <li>In-app dashboard notifications</li>
+                  <li><strong>SMS to registered mobile numbers</strong></li>
+                </ul>
               </div>
             </div>
           </div>
