@@ -1104,6 +1104,8 @@ async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(requir
         "alert_category": template["category"],
         "recipients": recipient_ids,
         "recipient_count": len(recipient_ids),
+        "sms_messages": sms_messages,
+        "sms_sent_count": len(sms_messages),
         "sent_by_admin": user["id"],
         "sent_by_admin_name": user["name"],
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -1111,6 +1113,10 @@ async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(requir
     }
     
     await db.notifications.insert_one(alert_notification)
+    
+    # Store SMS delivery logs for audit
+    if sms_messages:
+        await db.sms_delivery_log.insert_many(sms_messages)
     
     # Store alert metadata for audit
     alert_audit = {
@@ -1121,6 +1127,7 @@ async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(requir
         "risk_level_at_send": zone["risk_level"],
         "template_used": alert_data.alert_template_id,
         "users_notified": len(recipient_ids),
+        "sms_sent": len(sms_messages),
         "sent_by": user["name"],
         "sent_at": datetime.now(timezone.utc).isoformat()
     }
@@ -1129,8 +1136,9 @@ async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(requir
     
     return {
         "success": True,
-        "message": f"Zone alert successfully delivered to {len(recipient_ids)} users",
+        "message": f"Zone alert delivered to {len(recipient_ids)} users ({len(sms_messages)} SMS sent)",
         "users_notified": len(recipient_ids),
+        "sms_sent": len(sms_messages),
         "zone_name": zone["zone_name"],
         "alert_id": alert_notification["id"]
     }
