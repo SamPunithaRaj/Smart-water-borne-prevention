@@ -993,6 +993,142 @@ async def mark_evidence_notification_read(notification_id: str, user: dict = Dep
     
     return {"message": "Notification marked as read"}
 
+
+# ============ ADMIN ZONE ALERT SYSTEM ============
+
+# Pre-approved alert templates
+ALERT_TEMPLATES = {
+    "water_sanitation": {
+        "id": "water_sanitation",
+        "title": "Water & Sanitation Advisory",
+        "message": "Water and sanitation advisory: Please follow safe water practices and hygiene measures in your area. Drink only boiled or purified water, maintain hand hygiene, and ensure proper waste disposal.",
+        "category": "advisory"
+    },
+    "public_awareness": {
+        "id": "public_awareness",
+        "title": "Public Awareness Notice",
+        "message": "Public awareness notice: Maintain cleanliness and avoid unsafe water sources. Report any sanitation issues to local authorities immediately. Your vigilance helps protect community health.",
+        "category": "awareness"
+    },
+    "health_advisory": {
+        "id": "health_advisory",
+        "title": "Community Health Advisory",
+        "message": "Community health advisory: Monitor symptoms and follow local sanitation guidelines. If you experience persistent diarrhea, fever, or vomiting, seek medical attention promptly. Practice preventive measures.",
+        "category": "advisory"
+    },
+    "hygiene_reminder": {
+        "id": "hygiene_reminder",
+        "title": "Hygiene Practice Reminder",
+        "message": "Hygiene practice reminder: Wash hands frequently with soap, especially before eating and after using the toilet. Keep food covered and avoid consuming raw vegetables during risk periods.",
+        "category": "reminder"
+    },
+    "drainage_alert": {
+        "id": "drainage_alert",
+        "title": "Drainage & Sanitation Alert",
+        "message": "Drainage and sanitation alert: Avoid contact with stagnant water and report blocked drains to authorities. Ensure proper garbage disposal and maintain cleanliness around your premises.",
+        "category": "alert"
+    }
+}
+
+@api_router.get("/admin/alert-templates")
+async def get_alert_templates(user: dict = Depends(require_admin)):
+    """Get list of pre-approved alert templates"""
+    return {"templates": list(ALERT_TEMPLATES.values())}
+
+@api_router.post("/admin/zone-alert/send")
+async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(require_admin)):
+    """Send pre-approved alert to all users in a zone"""
+    
+    # Validate alert template
+    if alert_data.alert_template_id not in ALERT_TEMPLATES:
+        raise HTTPException(status_code=400, detail="Invalid alert template")
+    
+    # Get zone information
+    zone = await db.risk_zones.find_one({"zone_id": alert_data.zone_id}, {"_id": 0})
+    if not zone:
+        raise HTTPException(status_code=404, detail="Zone not found")
+    
+    template = ALERT_TEMPLATES[alert_data.alert_template_id]
+    
+    # Get all users in this zone
+    public_users = await db.users.find(
+        {"role": "public", "zone_id": alert_data.zone_id},
+        {"_id": 0, "id": 1, "name": 1}
+    ).to_list(10000)
+    
+    volunteers = await db.users.find(
+        {"role": "volunteer", "assigned_zone": alert_data.zone_id},
+        {"_id": 0, "id": 1, "name": 1}
+    ).to_list(1000)
+    
+    all_recipients = public_users + volunteers
+    recipient_ids = [u["id"] for u in all_recipients]
+    
+    if not recipient_ids:
+        return {
+            "success": True,
+            "message": "No users found in this zone",
+            "users_notified": 0,
+            "zone_name": zone["zone_name"]
+        }
+    
+    # Create zone alert notification
+    alert_notification = {
+        "id": str(uuid.uuid4()),
+        "type": "zone_alert",
+        "zone_id": alert_data.zone_id,
+        "zone_name": zone["zone_name"],
+        "district": zone.get("district", zone["zone_name"]),
+        "state": zone["state"],
+        "risk_level": zone["risk_level"],
+        "alert_template_id": alert_data.alert_template_id,
+        "alert_title": template["title"],
+        "alert_message": template["message"],
+        "alert_category": template["category"],
+        "recipients": recipient_ids,
+        "recipient_count": len(recipient_ids),
+        "sent_by_admin": user["id"],
+        "sent_by_admin_name": user["name"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "read_by": []
+    }
+    
+    await db.notifications.insert_one(alert_notification)
+    
+    # Store alert metadata for audit
+    alert_audit = {
+        "id": str(uuid.uuid4()),
+        "notification_id": alert_notification["id"],
+        "zone_id": alert_data.zone_id,
+        "zone_name": zone["zone_name"],
+        "risk_level_at_send": zone["risk_level"],
+        "template_used": alert_data.alert_template_id,
+        "users_notified": len(recipient_ids),
+        "sent_by": user["name"],
+        "sent_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.zone_alert_audit.insert_one(alert_audit)
+    
+    return {
+        "success": True,
+        "message": f"Zone alert successfully delivered to {len(recipient_ids)} users",
+        "users_notified": len(recipient_ids),
+        "zone_name": zone["zone_name"],
+        "alert_id": alert_notification["id"]
+    }
+
+@api_router.get("/admin/zone-alert/history")
+async def get_zone_alert_history(user: dict = Depends(require_admin)):
+    """Get history of zone alerts sent"""
+    history = await db.zone_alert_audit.find(
+        {},
+        {"_id": 0}
+    ).sort("sent_at", -1).limit(50).to_list(50)
+    
+    return {"alerts": history, "total": len(history)}
+
+
 DISEASE_INFO = {
     "cholera": {
         "name": "Cholera",
