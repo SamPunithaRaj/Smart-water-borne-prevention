@@ -52,6 +52,7 @@ const AdminDashboard = () => {
   const [advisoryForm, setAdvisoryForm] = useState({ title: "", content: "", severity: "moderate", preventive_actions: [] });
   const [overrideForm, setOverrideForm] = useState({ risk_level: "", justification: "" });
   const [activeTab, setActiveTab] = useState("map"); // "map" or "evidence"
+  const [showZoneAlert, setShowZoneAlert] = useState(false);
 
   const fetchDashboard = useCallback(async () => {
     try {
