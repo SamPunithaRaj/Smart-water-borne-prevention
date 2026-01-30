@@ -1143,6 +1143,25 @@ async def send_zone_alert(alert_data: ZoneAlertSend, user: dict = Depends(requir
         "alert_id": alert_notification["id"]
     }
 
+
+@api_router.get("/admin/zone-alert/{alert_id}/sms-log")
+async def get_alert_sms_log(alert_id: str, user: dict = Depends(require_admin)):
+    """Get SMS delivery log for a specific alert"""
+    notification = await db.notifications.find_one({"id": alert_id}, {"_id": 0})
+    
+    if not notification:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    
+    sms_messages = notification.get("sms_messages", [])
+    
+    return {
+        "alert_id": alert_id,
+        "zone_name": notification["zone_name"],
+        "sms_messages": sms_messages,
+        "total_sent": len(sms_messages)
+    }
+
+
 @api_router.get("/admin/zone-alert/history")
 async def get_zone_alert_history(user: dict = Depends(require_admin)):
     """Get history of zone alerts sent"""
