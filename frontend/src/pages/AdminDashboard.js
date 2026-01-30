@@ -424,6 +424,17 @@ const AdminDashboard = () => {
                 </button>
               </div>
 
+              <div className="flex gap-2 mb-4">
+                <button
+                  onClick={() => setShowZoneAlert(true)}
+                  className="flex-1 py-3 px-4 bg-teal-600 text-white rounded-xl font-medium hover:bg-teal-700 transition-colors flex items-center justify-center gap-2"
+                  data-testid="send-alert-btn"
+                >
+                  <Send className="w-4 h-4" />
+                  Send Zone Alert
+                </button>
+              </div>
+
               <button
                 onClick={() => {
                   setOverrideForm({ risk_level: selectedZone.risk_level, justification: "" });
