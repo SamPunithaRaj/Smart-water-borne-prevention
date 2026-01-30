@@ -40,19 +40,20 @@ export const ZoneAlertPanel = ({ zone, onClose, onAlertSent }) => {
         alert_template_id: selectedTemplate
       });
 
-      toast.success(response.data.message);
+      toast.success(`${response.data.message}`, { duration: 5000 });
       setShowConfirmation(false);
       onAlertSent?.(response.data);
       
-      // Auto-close after 2 seconds
+      // Auto-close after 3 seconds
       setTimeout(() => {
         onClose();
-      }, 2000);
+      }, 3000);
     } catch (error) {
       const errorMsg = typeof error.response?.data?.detail === 'string' 
         ? error.response.data.detail 
         : error.response?.data?.message || "Failed to send alert";
       toast.error(errorMsg);
+      console.error("Alert send error:", error.response?.data);
     } finally {
       setSending(false);
     }
