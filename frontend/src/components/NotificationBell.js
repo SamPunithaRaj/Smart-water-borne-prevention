@@ -99,6 +99,7 @@ export const NotificationBell = ({ className = "" }) => {
                 <div className="divide-y divide-slate-200 dark:divide-slate-700">
                   {notifications.map((notification) => {
                     const isUnread = !notification.read_by.includes(user.id);
+                    const isZoneAlert = notification.type === 'zone_alert';
                     const isHighRisk = notification.risk_level === 'high';
                     
                     return (
@@ -111,23 +112,73 @@ export const NotificationBell = ({ className = "" }) => {
                         }`}
                         data-testid={`notification-${notification.id}`}
                       >
-                        <div className="flex items-start gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                            isHighRisk 
-                              ? 'bg-red-100 dark:bg-red-900/30' 
-                              : 'bg-amber-100 dark:bg-amber-900/30'
-                          }`}>
-                            <AlertTriangle className={`w-5 h-5 ${
-                              isHighRisk 
-                                ? 'text-red-600 dark:text-red-400' 
-                                : 'text-amber-600 dark:text-amber-400'
-                            }`} />
+                        {isZoneAlert ? (
+                          /* Zone Alert Notification */
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center flex-shrink-0">
+                              <Bell className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                            </div>
+                            
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-1">
+                                <div>
+                                  <span className="inline-block px-2 py-0.5 text-xs font-medium bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded mb-1">
+                                    OFFICIAL ZONE ALERT
+                                  </span>
+                                  <h4 className="font-semibold text-slate-900 dark:text-white text-sm">
+                                    {notification.alert_title}
+                                  </h4>
+                                </div>
+                                {isUnread && (
+                                  <button
+                                    onClick={() => markAsRead(notification.id)}
+                                    className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded transition-colors"
+                                    title="Mark as read"
+                                  >
+                                    <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                                  </button>
+                                )}
+                              </div>
+                              
+                              <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
+                                <strong>{notification.zone_name}, {notification.state}</strong>
+                              </p>
+                              
+                              <div className="p-2 bg-white dark:bg-slate-800 rounded text-xs text-slate-700 dark:text-slate-300 mb-2">
+                                <p>{notification.alert_message}</p>
+                              </div>
+                              
+                              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                <span>Zone Risk: <strong className={`${
+                                  notification.risk_level === 'high' ? 'text-red-600 dark:text-red-400' :
+                                  notification.risk_level === 'elevated' ? 'text-orange-600 dark:text-orange-400' :
+                                  notification.risk_level === 'moderate' ? 'text-yellow-600 dark:text-yellow-400' :
+                                  'text-green-600 dark:text-green-400'
+                                }`}>{notification.risk_level.toUpperCase()}</strong></span>
+                                <span>•</span>
+                                <span>{new Date(notification.created_at).toLocaleString()}</span>
+                              </div>
+                            </div>
                           </div>
-                          
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2 mb-1">
-                              <div>
-                                <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded mb-1">
+                        ) : (
+                          /* Risk Alert Notification */
+                          <div className="flex items-start gap-3">
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                              isHighRisk 
+                                ? 'bg-red-100 dark:bg-red-900/30' 
+                                : 'bg-amber-100 dark:bg-amber-900/30'
+                            }`}>
+                              <AlertTriangle className={`w-5 h-5 ${
+                                isHighRisk 
+                                  ? 'text-red-600 dark:text-red-400' 
+                                  : 'text-amber-600 dark:text-amber-400'
+                              }`} />
+                            </div>
+                            
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-1">
+                                <div>
+                                  <span className="inline-block px-2 py-0.5 text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded mb-1">
                                   {t('notifications.demoLabel')}
                                 </span>
                                 <h4 className="font-semibold text-slate-900 dark:text-white text-sm">
