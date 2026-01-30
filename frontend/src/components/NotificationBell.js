@@ -216,13 +216,14 @@ export const NotificationBell = ({ className = "" }) => {
                               <div className="mt-2 p-2 bg-white dark:bg-slate-800 rounded text-xs text-slate-700 dark:text-slate-300">
                                 <p className="font-medium mb-1">{t('notifications.preventiveGuidance')}:</p>
                                 <p className="whitespace-pre-line">{notification.preventive_guidance}</p>
+                              </div>
+                              
+                              <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
+                                {new Date(notification.created_at).toLocaleString()}
+                              </p>
                             </div>
-                            
-                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
-                              {new Date(notification.created_at).toLocaleString()}
-                            </p>
                           </div>
-                        </div>
+                        )}
                       </div>
                     );
                   })}
