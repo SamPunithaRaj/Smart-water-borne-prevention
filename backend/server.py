@@ -205,6 +205,12 @@ class FieldEvidenceResponse(BaseModel):
     created_at: str
     user_name: Optional[str] = None
 
+
+class ZoneAlertSend(BaseModel):
+    zone_id: str
+    alert_template_id: str
+
+
     risk_level: str
     justification: str
 
